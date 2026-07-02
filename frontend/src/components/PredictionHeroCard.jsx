@@ -3,7 +3,8 @@ import { Sparkles } from 'lucide-react';
 import { CountdownRing } from '@/components/CountdownRing';
 
 /**
- * Hero card — shows ONLY the final prediction (no internals ever).
+ * Hero card — iOS-style frosted glass layer with the prediction text on
+ * top. Shows ONLY the final prediction (no internals ever).
  */
 export const PredictionHeroCard = React.memo(function PredictionHeroCard({
   prediction,
@@ -17,12 +18,21 @@ export const PredictionHeroCard = React.memo(function PredictionHeroCard({
   return (
     <section
       data-testid="prediction-hero-card"
-      className={`hero-card relative overflow-hidden rounded-3xl border bg-[hsl(var(--surface-1))] p-5 ${
+      className={`hero-card relative overflow-hidden rounded-3xl border ${
         urgent ? 'border-[hsl(var(--danger))]/30' : 'border-[hsl(var(--gold))]/25'
       }`}
     >
+      {/* Ambient color orbs (blurred by the glass layer above them) */}
+      <div className="hero-orbs pointer-events-none absolute inset-0" aria-hidden="true">
+        <span className="hero-orb hero-orb-gold" />
+        <span className="hero-orb hero-orb-blue" />
+        <span className="hero-orb hero-orb-amber" />
+      </div>
+      {/* iOS frosted glass layer — 100% blur, text sits on top */}
+      <div className="hero-glass pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="hero-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative flex items-center justify-between gap-4">
+
+      <div className="relative z-10 flex items-center justify-between gap-4 p-5">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[hsl(var(--text-3))]">
             <Sparkles size={11} className="text-[hsl(var(--gold))]" />
@@ -50,7 +60,7 @@ export const PredictionHeroCard = React.memo(function PredictionHeroCard({
           </div>
 
           <div className="mt-2 text-[11px] text-[hsl(var(--text-3))]">
-            {outcome ? 'Next result · Odd / Even' : 'Predictions resume when the live feed is reachable'}
+            {outcome ? 'Next result · Odd / Even' : 'Reconnecting to the live feed automatically…'}
           </div>
         </div>
 

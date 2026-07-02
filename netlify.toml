@@ -8,6 +8,11 @@
   CI = "false"
 
 [[redirects]]
+  from = "/k3api/*"
+  to = "https://draw.ar-lottery01.com/K3/K3_1M/:splat"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

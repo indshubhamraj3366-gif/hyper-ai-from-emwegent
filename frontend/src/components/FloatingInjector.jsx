@@ -122,7 +122,7 @@ export function FloatingInjector() {
           type="button"
           data-testid="injector-expand-button"
           onClick={() => setInjectorState({ collapsed: false })}
-          className="flex items-center gap-2 rounded-full border border-[hsl(var(--gold))]/35 bg-[hsl(var(--surface-1))]/95 px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
+          className="glass-strong flex items-center gap-2 rounded-full border-[hsl(var(--gold))]/35 px-3 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
         >
           <Zap size={14} className="text-[hsl(var(--gold))]" />
           <span className={`font-heading text-sm font-bold ${outcome === 'ODD' ? 'text-[hsl(var(--gold))]' : 'text-[hsl(var(--info))]'}`}>
@@ -132,7 +132,7 @@ export function FloatingInjector() {
           <Plus size={13} className="text-[hsl(var(--text-3))]" />
         </button>
       ) : (
-        <div className="w-[190px] overflow-hidden rounded-2xl border border-[hsl(var(--gold))]/30 bg-[hsl(var(--surface-1))]/95 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
+        <div className="glass-strong w-[190px] overflow-hidden rounded-2xl border-[hsl(var(--gold))]/30 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
           <div
             data-testid="injector-drag-handle"
             className="flex cursor-grab items-center justify-between border-b border-white/10 bg-white/5 px-2.5 py-1.5 active:cursor-grabbing"

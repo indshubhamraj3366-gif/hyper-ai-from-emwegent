@@ -1,30 +1,26 @@
 [
   {
-    "content": "Phase 1: POC script — period logic + parser + prediction engine + resolution (single node script)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 1: Run POC until all tests pass",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Get design guidelines from design_agent",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Build full client-side app (data layer, all 6 pages, injector, music, beat sync)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Netlify config + production readiness",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: End to End Testing using Testing Agent",
+    "content": "Fix: API multi-source fallback chain in poller (direct + Netlify same-origin proxy + allorigins)",
     "status": "in_progress"
   },
   {
-    "content": "Phase 3: Performance polish + fixes + final validation",
+    "content": "Fix: Game iframe persists across tab switches (global GameHost, no reload)",
+    "status": "in_progress"
+  },
+  {
+    "content": "Add: iOS glass blur layers with text on top (hero card, banner, nav, injector, mini player)",
+    "status": "in_progress"
+  },
+  {
+    "content": "Add: music playing glow across all tabs",
+    "status": "in_progress"
+  },
+  {
+    "content": "Remove: Emergent badge + analytics from index.html",
+    "status": "in_progress"
+  },
+  {
+    "content": "Verify fixes with testing agent",
     "status": "pending"
   }
 ]

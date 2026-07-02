@@ -283,6 +283,120 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+/* =========================================================
+   iOS frosted-glass system
+   ========================================================= */
+.glass {
+    background: hsla(220, 18%, 12%, 0.45);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid hsla(0, 0%, 100%, 0.1);
+}
+
+.glass-strong {
+    background: hsla(220, 18%, 10%, 0.55);
+    -webkit-backdrop-filter: blur(32px) saturate(170%);
+    backdrop-filter: blur(32px) saturate(170%);
+    border: 1px solid hsla(0, 0%, 100%, 0.12);
+}
+
+.glass-nav {
+    background: hsla(220, 18%, 8%, 0.72) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    backdrop-filter: blur(28px) saturate(160%);
+}
+
+/* hero card: colored orbs sit UNDER a full frosted layer, text on top */
+.hero-card {
+    background: hsl(var(--surface-1));
+}
+
+.hero-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: none;
+    opacity: 0.5;
+    will-change: transform;
+}
+
+.hero-orb-gold {
+    width: 130px;
+    height: 130px;
+    left: -30px;
+    top: -40px;
+    background: radial-gradient(circle, hsla(42, 92%, 56%, 0.65), transparent 70%);
+}
+
+.hero-orb-blue {
+    width: 160px;
+    height: 160px;
+    right: -40px;
+    bottom: -60px;
+    background: radial-gradient(circle, hsla(200, 70%, 50%, 0.5), transparent 70%);
+}
+
+.hero-orb-amber {
+    width: 100px;
+    height: 100px;
+    left: 45%;
+    top: 30%;
+    background: radial-gradient(circle, hsla(28, 90%, 52%, 0.4), transparent 70%);
+    animation: orbDrift 9s ease-in-out infinite;
+}
+
+@keyframes orbDrift {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-18px, 10px, 0); }
+}
+
+.hero-glass {
+    -webkit-backdrop-filter: blur(40px) saturate(160%);
+    backdrop-filter: blur(40px) saturate(160%);
+    background: hsla(220, 18%, 10%, 0.35);
+}
+
+/* =========================================================
+   Music glow — visible on every tab while playing
+   ========================================================= */
+.music-glow-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    background:
+        radial-gradient(60% 30% at 50% 108%, hsla(42, 92%, 56%, 0.22), transparent 70%),
+        radial-gradient(35% 18% at 8% -4%, hsla(42, 92%, 56%, 0.12), transparent 70%),
+        radial-gradient(35% 18% at 92% -4%, hsla(200, 70%, 50%, 0.1), transparent 70%);
+    will-change: opacity, transform;
+}
+
+.music-glow-on {
+    opacity: 1;
+    animation: glowBreath 2.8s ease-in-out infinite;
+}
+
+@keyframes glowBreath {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+}
+
+/* Music nav icon glow while playing */
+.nav-music-glow {
+    color: hsl(var(--gold));
+}
+
+.nav-music-glow svg {
+    filter: drop-shadow(0 0 6px hsla(42, 92%, 56%, 0.9));
+    animation: dotPulse 1.6s ease-in-out infinite;
+}
+
+/* mini player glow while playing */
+.mini-player-glow {
+    box-shadow: 0 0 22px hsla(42, 92%, 56%, 0.35), 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+
 /* ---------- mini player entrance ---------- */
 @keyframes miniIn {
     from { transform: translate3d(0, 12px, 0); opacity: 0; }

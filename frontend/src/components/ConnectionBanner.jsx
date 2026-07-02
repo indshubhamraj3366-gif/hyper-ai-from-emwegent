@@ -12,10 +12,10 @@ export const ConnectionBanner = React.memo(function ConnectionBanner() {
   return (
     <div
       data-testid="connection-status-banner"
-      className={`mx-4 mt-3 flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs ${
+      className={`glass mx-4 mt-3 flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs ${
         isConnecting
-          ? 'border-[hsl(var(--gold))]/25 bg-[hsl(var(--gold))]/8 text-[hsl(var(--gold))]'
-          : 'border-white/10 bg-white/5 text-[hsl(var(--text-2))]'
+          ? 'border-[hsl(var(--gold))]/25 text-[hsl(var(--gold))]'
+          : 'text-[hsl(var(--text-2))]'
       }`}
     >
       {isConnecting ? (

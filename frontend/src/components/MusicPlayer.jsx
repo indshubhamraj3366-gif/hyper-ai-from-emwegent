@@ -35,7 +35,9 @@ export function MiniPlayer() {
   return (
     <div
       data-testid="youtube-mini-player"
-      className="mini-player fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[60] flex items-center gap-2 rounded-full border border-white/10 bg-[hsl(var(--surface-1))]/95 py-1.5 pl-1.5 pr-2 shadow-[0_18px_50px_rgba(0,0,0,0.55)]"
+      className={`mini-player glass-strong fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[60] flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-2 ${
+        playing ? 'mini-player-glow' : 'shadow-[0_18px_50px_rgba(0,0,0,0.55)]'
+      }`}
     >
       <button
         type="button"
