@@ -1,7 +1,8 @@
 /**
  * HYPER AI — YouTube music engine (singleton, persists across routes).
- * The player lives in a hidden host node so audio continues while the
- * user navigates anywhere in the app.
+ * The player is created EAGERLY at app start so that when the user taps
+ * Load/Play, the video starts synchronously inside the tap gesture —
+ * required for playback on Android/mobile browsers.
  */
 import { createStore } from './createStore';
 import { loadJSON, saveJSON } from './storage';
@@ -14,13 +15,16 @@ export const musicStore = createStore({
   url: saved.url || '',
   title: saved.title || '',
   status: 'idle', // idle | loading | playing | paused | ended | error
+  errorMsg: '',
   volume: typeof saved.volume === 'number' ? saved.volume : 80,
   ready: false,
 });
 
 let player = null;
+let playerReady = false;
 let apiLoading = false;
 let pendingVideo = null;
+let creating = false;
 
 function persist() {
   const { videoId, url, title, volume } = musicStore.getState();
@@ -77,6 +81,7 @@ function onPlayerState(e) {
   else if (e.data === YT.PlayerState.PAUSED) status = 'paused';
   else if (e.data === YT.PlayerState.ENDED) status = 'ended';
   else if (e.data === YT.PlayerState.BUFFERING) status = 'loading';
+  else if (e.data === YT.PlayerState.CUED) status = 'paused';
   let title = musicStore.getState().title;
   try {
     const data = player && player.getVideoData ? player.getVideoData() : null;
@@ -84,21 +89,33 @@ function onPlayerState(e) {
   } catch (err) {
     /* noop */
   }
-  musicStore.setState({ status, title });
+  musicStore.setState({ status, title, errorMsg: '' });
   persist();
 }
 
-export async function ensurePlayer(hostId) {
-  if (player) return player;
-  await loadApi();
-  if (player) return player;
-  await new Promise((resolve) => {
+function onPlayerError(e) {
+  const code = e && e.data;
+  let errorMsg = 'Could not play this video — try another link';
+  if (code === 101 || code === 150) errorMsg = 'This video does not allow playback in apps — try another link';
+  else if (code === 100) errorMsg = 'Video not found or private — try another link';
+  else if (code === 2) errorMsg = 'Invalid video link — try another one';
+  musicStore.setState({ status: 'error', errorMsg });
+}
+
+/** Create the player as soon as the app starts (host div must exist). */
+export async function initPlayer(hostId) {
+  if (player || creating) return;
+  creating = true;
+  try {
+    await loadApi();
+    if (player) return;
     player = new window.YT.Player(hostId, {
       width: '200',
       height: '200',
       playerVars: { playsinline: 1, autoplay: 0, controls: 0, disablekb: 1, rel: 0 },
       events: {
         onReady: () => {
+          playerReady = true;
           musicStore.setState({ ready: true });
           try {
             player.setVolume(musicStore.getState().volume);
@@ -108,44 +125,56 @@ export async function ensurePlayer(hostId) {
           if (pendingVideo) {
             const v = pendingVideo;
             pendingVideo = null;
-            cueAndPlay(v);
+            try {
+              player.loadVideoById(v);
+            } catch (e) {
+              /* noop */
+            }
           }
-          resolve();
         },
         onStateChange: onPlayerState,
-        onError: () => musicStore.setState({ status: 'error' }),
+        onError: onPlayerError,
       },
     });
-  });
-  return player;
-}
-
-function cueAndPlay(videoId) {
-  try {
-    player.loadVideoById(videoId);
-    musicStore.setState({ status: 'loading' });
   } catch (e) {
-    musicStore.setState({ status: 'error' });
+    creating = false;
   }
 }
 
 export function playUrl(url) {
   const videoId = extractVideoId(url);
   if (!videoId) return { ok: false, error: 'Invalid YouTube link' };
-  musicStore.setState({ videoId, url, status: 'loading' });
+  musicStore.setState({ videoId, url, status: 'loading', errorMsg: '' });
   persist();
-  if (player && musicStore.getState().ready) cueAndPlay(videoId);
-  else pendingVideo = videoId;
+  if (player && playerReady) {
+    // Synchronous inside the user tap — keeps the playback gesture on mobile
+    try {
+      player.loadVideoById(videoId);
+      player.playVideo();
+    } catch (e) {
+      musicStore.setState({ status: 'error', errorMsg: 'Player error — tap Play to retry' });
+    }
+  } else {
+    pendingVideo = videoId;
+  }
   return { ok: true };
 }
 
 export function togglePlay() {
   const { status, videoId } = musicStore.getState();
-  if (!player || !videoId) return;
+  if (!player || !playerReady || !videoId) return;
   try {
-    if (status === 'playing') player.pauseVideo();
-    else if (status === 'ended') player.seekTo(0, true) || player.playVideo();
-    else player.playVideo();
+    if (status === 'playing') {
+      player.pauseVideo();
+    } else if (status === 'ended') {
+      player.seekTo(0, true);
+      player.playVideo();
+    } else if (status === 'error' || status === 'idle') {
+      player.loadVideoById(videoId);
+      player.playVideo();
+    } else {
+      player.playVideo();
+    }
   } catch (e) {
     /* noop */
   }

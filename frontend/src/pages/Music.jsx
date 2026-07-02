@@ -1,18 +1,14 @@
 import React, { useState } from 'react';
-import { Play, Pause, Music2, Volume2, Link2 } from 'lucide-react';
+import { Play, Pause, Music2, Volume2, Link2, AlertTriangle } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStore } from '@/hooks/useStore';
 import { musicStore, playUrl, togglePlay, setVolume } from '@/lib/musicStore';
-import { prefsStore } from '@/lib/prefsStore';
-import { BeatSyncStage } from '@/components/BeatSyncStage';
 
 export default function MusicPage() {
-  const { status, title, videoId, volume, url } = useStore(musicStore);
-  const { batterySaver, reducedMotion } = useStore(prefsStore);
+  const { status, title, videoId, volume, url, errorMsg } = useStore(musicStore);
   const [input, setInput] = useState(url || '');
 
   const playing = status === 'playing';
-  const beatActive = playing && !reducedMotion;
 
   const submit = () => {
     const res = playUrl(input);
@@ -22,15 +18,13 @@ export default function MusicPage() {
 
   return (
     <div className="relative min-h-screen" data-testid="music-page">
-      <BeatSyncStage active={beatActive} lite={batterySaver} />
-
       <div className="page-container relative z-10">
         <header className="pt-4">
           <h1 className="font-heading text-xl font-bold tracking-tight text-[hsl(var(--text-1))]">Music</h1>
-          <p className="mt-0.5 text-xs text-[hsl(var(--text-3))]">Playback continues while you browse the app</p>
+          <p className="mt-0.5 text-xs text-[hsl(var(--text-3))]">Playback and Beat Sync continue on every tab</p>
         </header>
 
-        <section className="mt-4 rounded-2xl border border-white/10 bg-[hsl(var(--card))]/90 p-4">
+        <section className="glass mt-4 rounded-2xl p-4">
           <label className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[hsl(var(--text-3))]" htmlFor="yt-url">
             <Link2 size={11} /> YouTube link
           </label>
@@ -46,7 +40,7 @@ export default function MusicPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && submit()}
-              className="w-full flex-1 rounded-xl border border-white/10 bg-[hsl(var(--surface-2))] px-3.5 py-3 text-sm text-[hsl(var(--text-1))] placeholder:text-[hsl(var(--text-3))] focus:border-[hsl(var(--gold))]/50 focus:outline-none focus:ring-1 focus:ring-[hsl(var(--gold))]/40"
+              className="w-full flex-1 rounded-xl border border-white/10 bg-[hsl(var(--surface-2))]/70 px-3.5 py-3 text-sm text-[hsl(var(--text-1))] placeholder:text-[hsl(var(--text-3))] focus:border-[hsl(var(--gold))]/50 focus:outline-none focus:ring-1 focus:ring-[hsl(var(--gold))]/40"
             />
             <button
               type="button"
@@ -59,7 +53,7 @@ export default function MusicPage() {
           </div>
         </section>
 
-        <section className="mt-4 overflow-hidden rounded-3xl border border-[hsl(var(--gold))]/20 bg-[hsl(var(--surface-1))]/90" data-testid="music-player-card">
+        <section className="glass-strong mt-4 overflow-hidden rounded-3xl border-[hsl(var(--gold))]/20" data-testid="music-player-card">
           <div className="flex items-center gap-4 p-4">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[hsl(var(--surface-2))]">
               {videoId ? (
@@ -108,10 +102,16 @@ export default function MusicPage() {
               {playing ? <Pause size={22} /> : <Play size={22} className="ml-0.5" />}
             </button>
           </div>
+          {status === 'error' && errorMsg && (
+            <div className="flex items-center gap-2 border-t border-white/10 bg-[hsl(var(--danger))]/10 px-4 py-2.5 text-[11px] text-[hsl(var(--danger))]" data-testid="music-error-message">
+              <AlertTriangle size={13} className="shrink-0" />
+              {errorMsg}
+            </div>
+          )}
         </section>
 
         <p className="mt-4 px-1 text-[11px] leading-relaxed text-[hsl(var(--text-3))]">
-          Beat Sync reacts while music plays. Playback keeps running when you switch pages; background playback after minimizing the browser depends on your device’s operating system.
+          Beat Sync lights up every tab while music plays. Background playback after minimizing the browser depends on your device’s operating system.
         </p>
       </div>
     </div>

@@ -2,18 +2,18 @@ import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Play, Pause, X, Music2 } from 'lucide-react';
 import { useStore } from '@/hooks/useStore';
-import { musicStore, ensurePlayer, togglePlay, stopMusic } from '@/lib/musicStore';
+import { musicStore, initPlayer, togglePlay, stopMusic } from '@/lib/musicStore';
 
 /**
  * Persistent (hidden) YouTube host + floating mini player.
- * The host node never unmounts, so audio continues across routes.
+ * The player is created EAGERLY on app start so playback can begin
+ * synchronously inside the user's tap (required on Android/mobile),
+ * and the host never unmounts so audio continues across routes.
  */
 export function MusicHost() {
-  const { videoId } = useStore(musicStore);
-
   useEffect(() => {
-    if (videoId) ensurePlayer('yt-audio-host');
-  }, [videoId]);
+    initPlayer('yt-audio-host');
+  }, []);
 
   return (
     <div className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden" aria-hidden="true">

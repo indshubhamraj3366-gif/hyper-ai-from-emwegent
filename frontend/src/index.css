@@ -397,6 +397,22 @@
     box-shadow: 0 0 22px hsla(42, 92%, 56%, 0.35), 0 18px 50px rgba(0, 0, 0, 0.55);
 }
 
+/* =========================================================
+   Global Beat Sync layer — every tab while music plays
+   ========================================================= */
+.global-beat-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.global-beat-visible {
+    opacity: 1;
+}
+
 /* ---------- mini player entrance ---------- */
 @keyframes miniIn {
     from { transform: translate3d(0, 12px, 0); opacity: 0; }

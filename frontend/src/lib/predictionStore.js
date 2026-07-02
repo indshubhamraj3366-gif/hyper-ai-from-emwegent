@@ -9,6 +9,8 @@ import { pollerStore } from './poller';
 import { predictNextOddEven } from './predictor';
 import { incrementPeriod, matchIssueNumbers } from './period';
 import { loadJSON, saveJSON } from './storage';
+import { prefsStore } from './prefsStore';
+import { sfx } from './sfx';
 
 const KEY = 'predictions';
 const MAX_KEEP = 300;
@@ -28,7 +30,33 @@ export function getStats(predictions) {
   }
   const resolved = wins + losses;
   const winRate = resolved ? Math.round((wins / resolved) * 100) : 0;
-  return { wins, losses, resolved, winRate, total: predictions.length };
+
+  // Streaks — predictions are newest-first; walk resolved entries
+  const resolvedList = predictions.filter((p) => p.status === 'WIN' || p.status === 'LOSE');
+  let streakType = null;
+  let streakCount = 0;
+  for (const p of resolvedList) {
+    if (streakType === null) {
+      streakType = p.status;
+      streakCount = 1;
+    } else if (p.status === streakType) {
+      streakCount++;
+    } else {
+      break;
+    }
+  }
+  let bestWinStreak = 0;
+  let run = 0;
+  for (let i = resolvedList.length - 1; i >= 0; i--) {
+    if (resolvedList[i].status === 'WIN') {
+      run++;
+      if (run > bestWinStreak) bestWinStreak = run;
+    } else {
+      run = 0;
+    }
+  }
+
+  return { wins, losses, resolved, winRate, total: predictions.length, streakType, streakCount, bestWinStreak };
 }
 
 function persist(predictions) {
@@ -41,6 +69,8 @@ function onHistory(history) {
   const targetIssue = incrementPeriod(latest.issueNumber);
   const prev = predictionStore.getState().predictions;
   let changed = false;
+  let winsResolved = 0;
+  let lossesResolved = 0;
 
   // 1) Resolve pendings
   let updated = prev.map((pred) => {
@@ -49,6 +79,8 @@ function onHistory(history) {
     if (match) {
       changed = true;
       const isWin = String(pred.predictedOutcome) === String(match.singleDouble);
+      if (isWin) winsResolved++;
+      else lossesResolved++;
       return {
         ...pred,
         actualSum: match.sum,
@@ -90,6 +122,12 @@ function onHistory(history) {
     updated = updated.slice(0, MAX_KEEP);
     persist(updated);
     predictionStore.setState({ predictions: updated });
+
+    // Result sound effects (only for freshly resolved predictions)
+    if (prefsStore.getState().soundEffects) {
+      if (winsResolved > 0) sfx.win();
+      else if (lossesResolved > 0) sfx.lose();
+    }
   }
 }
 

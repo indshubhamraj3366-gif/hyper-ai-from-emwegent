@@ -1,21 +1,29 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gamepad2, Music, Trophy, Zap } from 'lucide-react';
 import { useStore } from '@/hooks/useStore';
 import { useCountdown } from '@/hooks/useCountdown';
 import { pollerStore } from '@/lib/poller';
 import { predictionStore, getStats } from '@/lib/predictionStore';
+import { prefsStore } from '@/lib/prefsStore';
 import { incrementPeriod } from '@/lib/period';
+import { sfx } from '@/lib/sfx';
 import { PredictionHeroCard } from '@/components/PredictionHeroCard';
 import { LiveResultsFeed } from '@/components/LiveResultsFeed';
 
 export default function Dashboard() {
   const { history, status } = useStore(pollerStore);
   const { predictions } = useStore(predictionStore);
+  const { soundEffects } = useStore(prefsStore);
   const { period: clockPeriod, seconds } = useCountdown();
   const navigate = useNavigate();
 
   const stats = getStats(predictions);
+
+  // Subtle countdown tick in the final 3 seconds (live feed + sound on)
+  useEffect(() => {
+    if (soundEffects && status === 'live' && seconds <= 3 && seconds > 0) sfx.tick();
+  }, [seconds, soundEffects, status]);
   const pending = predictions.find((p) => p.status === 'PENDING') || null;
   const targetPeriod = history.length ? incrementPeriod(history[0].issueNumber) : clockPeriod;
   const live = status === 'live';
@@ -51,18 +59,29 @@ export default function Dashboard() {
       <div className="mt-4 space-y-4">
         <PredictionHeroCard prediction={pending} period={targetPeriod} seconds={seconds} isLive={live} />
 
-        <div className="grid grid-cols-3 gap-2.5" data-testid="stats-row">
-          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-3 py-2.5 text-center">
+        <div className="grid grid-cols-4 gap-2" data-testid="stats-row">
+          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-2 py-2.5 text-center">
             <div className="font-heading text-xl font-bold text-[hsl(var(--success))]" data-testid="stat-wins">{stats.wins}</div>
-            <div className="text-[10px] uppercase tracking-widest text-[hsl(var(--text-3))]">Wins</div>
+            <div className="text-[9px] uppercase tracking-widest text-[hsl(var(--text-3))]">Wins</div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-3 py-2.5 text-center">
+          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-2 py-2.5 text-center">
             <div className="font-heading text-xl font-bold text-[hsl(var(--danger))]" data-testid="stat-losses">{stats.losses}</div>
-            <div className="text-[10px] uppercase tracking-widest text-[hsl(var(--text-3))]">Losses</div>
+            <div className="text-[9px] uppercase tracking-widest text-[hsl(var(--text-3))]">Losses</div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-3 py-2.5 text-center">
+          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-2 py-2.5 text-center">
             <div className="font-heading text-xl font-bold text-[hsl(var(--gold))]" data-testid="stat-winrate">{stats.resolved ? `${stats.winRate}%` : '—'}</div>
-            <div className="text-[10px] uppercase tracking-widest text-[hsl(var(--text-3))]">Win Rate</div>
+            <div className="text-[9px] uppercase tracking-widest text-[hsl(var(--text-3))]">Win Rate</div>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-2 py-2.5 text-center">
+            <div
+              className={`font-heading text-xl font-bold ${
+                stats.streakType === 'WIN' ? 'text-[hsl(var(--success))]' : stats.streakType === 'LOSE' ? 'text-[hsl(var(--danger))]' : 'text-[hsl(var(--text-3))]'
+              }`}
+              data-testid="stat-streak"
+            >
+              {stats.streakType ? `${stats.streakCount}${stats.streakType === 'WIN' ? 'W' : 'L'}` : '—'}
+            </div>
+            <div className="text-[9px] uppercase tracking-widest text-[hsl(var(--text-3))]">Streak</div>
           </div>
         </div>
 

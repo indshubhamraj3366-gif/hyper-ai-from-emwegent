@@ -9,6 +9,7 @@ const DEFAULTS = {
   reducedMotion: false,
   batterySaver: false,
   injectorEnabled: false,
+  soundEffects: true,
 };
 
 const saved = loadJSON(KEY, {});

@@ -1,9 +1,10 @@
 import React from 'react';
-import { Zap, Gauge, BatteryCharging, Trash2, Database, ShieldCheck } from 'lucide-react';
+import { Zap, Gauge, BatteryCharging, Trash2, Database, ShieldCheck, Volume2, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { useStore } from '@/hooks/useStore';
 import { prefsStore, setPref } from '@/lib/prefsStore';
 import { predictionStore, getStats, clearPredictions } from '@/lib/predictionStore';
+import { pwaStore, promptInstall } from '@/lib/pwa';
 import { clearAll } from '@/lib/storage';
 import {
   AlertDialog,
@@ -52,6 +53,7 @@ function PrefRow({ icon: Icon, title, desc, checked, onChange, testId }) {
 export default function ProfilePage() {
   const prefs = useStore(prefsStore);
   const { predictions } = useStore(predictionStore);
+  const { canInstall, installed } = useStore(pwaStore);
   const stats = getStats(predictions);
 
   return (
@@ -71,18 +73,40 @@ export default function ProfilePage() {
         <ShieldCheck size={18} className="text-[hsl(var(--success))]" />
       </section>
 
-      <section className="mt-4 grid grid-cols-3 gap-2.5" data-testid="profile-stats">
+      <section className="mt-4 grid grid-cols-4 gap-2" data-testid="profile-stats">
         {[
           { label: 'Predictions', value: stats.total },
           { label: 'Wins', value: stats.wins },
           { label: 'Win Rate', value: stats.resolved ? `${stats.winRate}%` : '—' },
+          { label: 'Best Streak', value: stats.bestWinStreak ? `${stats.bestWinStreak}W` : '—' },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-3 py-2.5 text-center">
+          <div key={s.label} className="rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-2 py-2.5 text-center">
             <div className="font-heading text-lg font-bold text-[hsl(var(--text-1))]">{s.value}</div>
-            <div className="text-[10px] uppercase tracking-widest text-[hsl(var(--text-3))]">{s.label}</div>
+            <div className="text-[9px] uppercase tracking-widest text-[hsl(var(--text-3))]">{s.label}</div>
           </div>
         ))}
       </section>
+
+      {(canInstall || installed) && (
+        <section className="mt-4">
+          <button
+            type="button"
+            data-testid="pwa-install-button"
+            disabled={installed}
+            onClick={async () => {
+              const ok = await promptInstall();
+              if (ok) toast.success('Hyper AI installed');
+            }}
+            className="glass flex w-full items-center gap-3 rounded-2xl px-4 py-3.5 text-left disabled:opacity-60"
+          >
+            <Download size={16} className="text-[hsl(var(--gold))]" />
+            <div>
+              <div className="text-sm font-semibold text-[hsl(var(--text-1))]">{installed ? 'App installed' : 'Install Hyper AI'}</div>
+              <div className="text-[11px] text-[hsl(var(--text-3))]">{installed ? 'Running as an app' : 'Add to your home screen for the full-app experience'}</div>
+            </div>
+          </button>
+        </section>
+      )}
 
       <section className="mt-4 rounded-2xl border border-white/10 bg-[hsl(var(--card))] px-4 py-1">
         <PrefRow
@@ -100,6 +124,14 @@ export default function ProfilePage() {
           checked={prefs.batterySaver}
           onChange={(v) => setPref('batterySaver', v)}
           testId="pref-battery-saver-toggle"
+        />
+        <PrefRow
+          icon={Volume2}
+          title="Sound effects"
+          desc="Win/lose chimes and countdown ticks"
+          checked={prefs.soundEffects}
+          onChange={(v) => setPref('soundEffects', v)}
+          testId="pref-sound-effects-toggle"
         />
         <PrefRow
           icon={Zap}
