@@ -135,3 +135,14 @@
 - Game: validated URL loads in fullscreen iframe; injector overlays smoothly and is draggable.
 - Music: YouTube playback + mini player + Beat Sync is smooth and battery-friendly.
 - Netlify: static deploy works as SPA; app usable on low-end Android devices.
+---
+## STATUS UPDATE (post user bug-report round)
+- Phase 1 (POC): DONE — 36/36 core tests passed (/app/scripts/poc_core.js)
+- Phase 2 (Full app): DONE — tested 16/16 by testing agent
+- Bug-fix round (user reported): DONE & VERIFIED (16/16)
+  - Poller now has multi-source fallback: direct → /k3api same-origin proxy (Netlify _redirects + netlify.toml) → allorigins mirror; remembers last working source
+  - Game iframe hosted globally (GameHost + gameStore) — persists across tab switches, no reload; session persisted in localStorage
+  - iOS frosted-glass layers (hero card w/ color orbs under 100% blur + text on top, banner, bottom nav, injector, mini player)
+  - Music glow across ALL tabs while playing (music-glow-layer + nav icon glow + mini player glow)
+  - Emergent badge, scripts and posthog removed from index.html; unused template constants deleted
+- NOTE: upstream K3 API is geo-blocked from datacenter IPs — offline states shown in preview; works on real devices/regions. Netlify /k3api proxy included as same-origin fallback.

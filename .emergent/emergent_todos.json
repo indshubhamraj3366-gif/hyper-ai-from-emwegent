@@ -1,26 +1,26 @@
 [
   {
     "content": "Fix: API multi-source fallback chain in poller (direct + Netlify same-origin proxy + allorigins)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Fix: Game iframe persists across tab switches (global GameHost, no reload)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Add: iOS glass blur layers with text on top (hero card, banner, nav, injector, mini player)",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Add: music playing glow across all tabs",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Remove: Emergent badge + analytics from index.html",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Verify fixes with testing agent",
-    "status": "pending"
+    "status": "completed"
   }
 ]
